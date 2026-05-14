@@ -1,0 +1,49 @@
+@model BookStoreMvc.Models.Book
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="detail-page">
+    <div class="row g-0">
+        <div class="col-md-5">
+            <img src="@Model.ImageUrl" class="detail-img" alt="@Model.Title cover image" />
+        </div>
+        <div class="col-md-7">
+            <div class="detail-body">
+                <h2>@Model.Title</h2>
+                <p class="detail-author">by <strong>@Model.Author</strong></p>
+                <p class="detail-price">$@Model.Price.ToString("F2")</p>
+                <div class="detail-meta">
+                    <span><i class="bi bi-tag"></i> @Model.Category</span>
+                    @if (Model.Quantity <= 0)
+                    {
+                        <span class="badge-stock badge-out-of-stock"><i class="bi bi-x-circle"></i> Out of Stock</span>
+                    }
+                    else if (Model.Quantity <= 3)
+                    {
+                        <span class="badge-stock badge-low-stock"><i class="bi bi-exclamation-triangle"></i> Only @Model.Quantity left</span>
+                    }
+                    else
+                    {
+                        <span class="badge-stock badge-in-stock"><i class="bi bi-check-circle"></i> @Model.Quantity in stock</span>
+                    }
+                </div>
+                <p class="detail-description">@Model.Description</p>
+                <div class="d-flex gap-2">
+                    @if (User.Identity?.IsAuthenticated == true && Model.Quantity > 0)
+                    {
+                        <form asp-controller="Cart" asp-action="Add" method="post">
+                            <input type="hidden" name="bookId" value="@Model.Id" />
+                            <button class="btn btn-success" type="submit">
+                                <i class="bi bi-cart-plus"></i> Add to Cart
+                            </button>
+                        </form>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left"></i> Back to Books
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="hero">
+    <div class="hero-content">
+        <h1><span>BookStore</span></h1>
+        <p>Discover your next favorite read. Browse, search, and shop from our curated collection of books.</p>
+        <a class="btn btn-hero" asp-controller="Books" asp-action="Index">
+            <i class="bi bi-search"></i> Browse Books
+        </a>
+    </div>
+</div>
+
+<div class="feature-grid">
+    <div class="feature-card animate-fade-in">
+        <div class="feature-icon">
+            <i class="bi bi-search-heart"></i>
+        </div>
+        <h5>Search & Filter</h5>
+        <p>Find books by title or filter by category to discover exactly what you're looking for.</p>
+    </div>
+    <div class="feature-card animate-fade-in" style="animation-delay: 0.1s;">
+        <div class="feature-icon">
+            <i class="bi bi-cart-check"></i>
+        </div>
+        <h5>Easy Shopping</h5>
+        <p>Add books to your cart, adjust quantities, and checkout with a seamless experience.</p>
+    </div>
+    <div class="feature-card animate-fade-in" style="animation-delay: 0.2s;">
+        <div class="feature-icon">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+        <h5>Secure Accounts</h5>
+        <p>Register and login securely with cookie-based authentication and role management.</p>
+    </div>
+</div>

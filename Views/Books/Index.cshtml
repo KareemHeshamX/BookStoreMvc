@@ -1,0 +1,152 @@
+@model List<BookStoreMvc.Models.Book>
+@{
+    ViewData["Title"] = "Books";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h2><i class="bi bi-grid"></i> Books</h2>
+</div>
+
+<div class="search-bar">
+    <form asp-controller="Books" asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <input name="search" class="form-control" placeholder="Search by title..." value="@Context.Request.Query["search"]" />
+        </div>
+        <div class="col-md-4">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var c in (IEnumerable<string>)ViewBag.Categories)
+                {
+                    <option value="@c" selected="@(Context.Request.Query["category"] == c)">@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary w-100" type="submit">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-emoji-frown"></i>
+        <h4>No books found</h4>
+        <p>Try a different search term or category.</p>
+        <a asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-arrow-counterclockwise"></i> Show All Books
+        </a>
+    </div>
+}
+else
+{
+    <div class="row" id="books-row">
+        @foreach (var b in Model)
+        {
+            <div class="col-lg-4 col-md-6 mb-4 book-card-wrapper" data-title="@b.Title.ToLower()" data-author="@b.Author.ToLower()" data-category="@b.Category">
+                <div class="card h-100">
+                    <img src="@b.ImageUrl" class="card-img-top" alt="@b.Title cover image" />
+                    <div class="card-body d-flex flex-column">
+                        <h5>@b.Title</h5>
+                        <p class="book-author">@b.Author</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="book-price">$@b.Price.ToString("F2")</span>
+                            @if (b.Quantity <= 0)
+                            {
+                                <span class="badge-stock badge-out-of-stock">Out of Stock</span>
+                            }
+                            else if (b.Quantity <= 3)
+                            {
+                                <span class="badge-stock badge-low-stock">Only @b.Quantity left</span>
+                            }
+                            else
+                            {
+                                <span class="badge-stock badge-in-stock">In Stock</span>
+                            }
+                        </div>
+                        <div class="mt-auto d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+                            @if (User.Identity?.IsAuthenticated == true && b.Quantity > 0)
+                            {
+                                <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                                    <input type="hidden" name="bookId" value="@b.Id" />
+                                    <button class="btn btn-sm btn-success" type="submit">
+                                        <i class="bi bi-cart-plus"></i> Add to Cart
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.querySelector('.search-bar form');
+            const searchInput = form.querySelector('input[name="search"]');
+            const categorySelect = form.querySelector('select[name="category"]');
+
+            // Prevent default form submission
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+            });
+
+            function filterBooks() {
+                const searchVal = searchInput.value.toLowerCase();
+                const categoryVal = categorySelect.value;
+                const cards = document.querySelectorAll('.book-card-wrapper');
+                let visibleCount = 0;
+
+                cards.forEach(card => {
+                    const title = card.getAttribute('data-title');
+                    const author = card.getAttribute('data-author');
+                    const category = card.getAttribute('data-category');
+
+                    const matchesSearch = !searchVal || title.includes(searchVal) || author.includes(searchVal);
+                    const matchesCategory = !categoryVal || category === categoryVal;
+
+                    if (matchesSearch && matchesCategory) {
+                        card.style.display = '';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Toggle empty state if needed
+                let emptyState = document.getElementById('js-empty-state');
+                let row = document.getElementById('books-row');
+                
+                if (visibleCount === 0) {
+                    if (!emptyState && row) {
+                        emptyState = document.createElement('div');
+                        emptyState.id = 'js-empty-state';
+                        emptyState.className = 'empty-state mt-5';
+                        emptyState.innerHTML = `<i class="bi bi-emoji-frown"></i><h4>No books found locally</h4><p>Try a different search term or category.</p>`;
+                        row.parentNode.insertBefore(emptyState, row.nextSibling);
+                    }
+                    if (emptyState) emptyState.style.display = '';
+                } else if (emptyState) {
+                    emptyState.style.display = 'none';
+                }
+            }
+
+            // Bind instant client-side filtering
+            searchInput.addEventListener('input', filterBooks);
+            categorySelect.addEventListener('change', filterBooks);
+            
+            // Run once on load just in case
+            if (searchInput.value || categorySelect.value) {
+                filterBooks();
+            }
+        });
+    </script>
+}
